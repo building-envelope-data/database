@@ -31,6 +31,7 @@ When doing so, please adhere to our
 [Development](#development)
 
 - [Getting Started](#getting-started)
+- [Updating Dependencies](#updating-dependencies)
 - [Migrating the Database](#migrating-the-database)
 - [Developing with Visual Studio Code](#developing-with-visual-studio-code)
 - [Troubleshooting](#troubleshooting-0)
@@ -131,6 +132,43 @@ In another shell
    The [tutorial](https://github.com/building-envelope-data/metabase/blob/develop/docs/tutorials/interaction_metabase_database.md)
    also explains how you can create a dataset and how you can manage the access 
    rights of your data.
+
+### Updating Dependencies
+
+Start in the project directory on the development machine after completing
+[Getting Started](#getting-started). Review the release notes and support
+status of the packages you plan to update.
+
+#### Frontend
+
+1. Run `make shell SERVICE=frontend`. Inside the container, run `make outdated`
+   to compare the installed versions with the versions allowed by
+   `package.json` and the latest releases.
+1. Run `make upgrade` to update `yarn.lock` within the ranges in `package.json`.
+   To change a range, use `yarn add` with the version you selected. Use `-D`
+   for a development dependency, for example `yarn add -D typescript@latest`
+   if you have decided to upgrade TypeScript to the latest release.
+1. Run `make build` to regenerate the GraphQL types and build the frontend.
+   Run `exit`, then review `git diff -- frontend/package.json frontend/yarn.lock`
+   on the host.
+
+#### Backend
+
+1. Run `make shell SERVICE=backend`. Inside the container, run
+   `make outdated-packages` to check the NuGet packages.
+1. Run `make update-packages` for packages, `make update-tools` for local
+   .NET tools, or `make update` for both. Check the output of both steps
+   because the combined target continues even if one of them fails.
+1. Run `make dotbuild` and `make test`, then `exit`. On the host, review
+   `git diff -- backend`, in particular the project files in `backend/src`
+   and `backend/test` and the tool manifest `backend/dotnet-tools.json`.
+
+#### Rebuilding the Development Environment
+
+After updating either service, run `make down build up` in the project
+directory on the **development** host. The `down` step stops the services
+and clears unused anonymous volumes, including the frontend's cached
+`node_modules`. Test the updated application before committing the changes.
 
 ### Migrating the Database
 
